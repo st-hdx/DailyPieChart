@@ -112,7 +112,8 @@ class StoreManager: ObservableObject {
                 // 端末制限で弾かれた人が何人いるのかが後から分からなかった。
                 let blocked = Date().timeIntervalSince(startedAt) < 1.0
                 Analytics.shared.track(AnalyticsEvent.purchaseCancelled,
-                                       ["blocked": blocked ? "true" : "false"])
+                                       ["blocked": blocked ? "true" : "false",
+                                        "can_pay": AppStore.canMakePayments ? "true" : "false"])
                 // タップから1秒未満での即時キャンセルは、人間が確認シートを見て
                 // 判断した結果ではありえない(Face ID確認は数秒かかる)。実機検証で
                 // 購入自体は正常に成立することを確認済みなので、スクリーンタイム等の
