@@ -75,10 +75,14 @@ class StoreManager: ObservableObject {
             let fetched = try await Product.products(for: [Self.proProductID])
             proProduct = fetched.first
             if proProduct == nil {
+                // 取得は成功したのに商品が無い＝ASC側でIAPが未承認か、製品IDの不一致。
+                // 購入ボタンが一度も描かれないので、計測しないと「押されていない」と誤読する。
                 errorMessage = L("error.product_not_found")
+                Analytics.shared.track(AnalyticsEvent.paywallProductMissing, ["reason": "empty"])
             }
         } catch {
             errorMessage = L("error.product_load_failed")
+            Analytics.shared.track(AnalyticsEvent.paywallProductMissing, ["reason": "error"])
         }
     }
 
