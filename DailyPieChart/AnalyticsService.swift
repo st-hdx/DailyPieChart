@@ -36,6 +36,13 @@ final class Analytics {
     private static let pendingKey = "analytics_pending_events"
 
     private init() {
+        // UIテストの実行では一切送らない。テストを1回まわすと app_opened や
+        // paywall_shown が数十件積まれ、本番の集計に混ざる。
+        if ProcessInfo.processInfo.arguments.contains("-uiTestReset") {
+            isDisabledForSession = true
+            return
+        }
+
         // 前回の起動で送りきれなかったぶんを引き継ぐ。
         // これが無いと、バックグラウンドに回らずに終了したセッションの記録が丸ごと消える。
         if let data = UserDefaults.standard.data(forKey: Self.pendingKey),
