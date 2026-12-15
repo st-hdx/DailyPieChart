@@ -111,10 +111,13 @@ class StoreManager: ObservableObject {
                 // 速すぎるキャンセルは件数を分けて数える。表示だけ出していたので、
                 // 端末制限で弾かれた人が何人いるのかが後から分からなかった。
                 let blocked = Date().timeIntervalSince(startedAt) < 1.0
-                // 2026-12-15追記: 全アプリの即キャンセルを集計したところ、can_pay を送れた8台は
-                // すべて can_pay=true、false は0台だった。上の「端末側の制限で弾かれている」という
-                // 判断は成り立っていない。原因は未特定なので、推測で書き換える前に
-                // elapsed_ms / ios / storefront を足して切り分けられるようにする。
+                // 2026-12-16追記: blocked=true の正体はAppleの審査担当。端末制限でもバグでもない。
+                // can_pay を送れた9台を棚卸ししたところ、全台が language=en・1日だけ・3〜6分・
+                // 直前に提出したビルド番号で、12-07 15:33〜15:38に栞→DailyPieChart→ライフマップ、
+                // 12-13 03:53〜03:57に痛みログ→ArtMuse と数分で横断していた。審査環境では購入が
+                // 即座に userCancelled で返る。**失った売上は無い。**
+                // 実ユーザーの判別は blocked=false のほう。storefront を足したのは、審査担当か
+                // 実ユーザーかをもう一段はっきり仕分けるため。
                 let elapsedMS = Int(Date().timeIntervalSince(startedAt) * 1000)
                 let osVersion = ProcessInfo.processInfo.operatingSystemVersion
                 let storefront = await Storefront.current?.countryCode ?? "unknown"
