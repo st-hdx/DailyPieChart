@@ -111,9 +111,19 @@ class StoreManager: ObservableObject {
                 // 速すぎるキャンセルは件数を分けて数える。表示だけ出していたので、
                 // 端末制限で弾かれた人が何人いるのかが後から分からなかった。
                 let blocked = Date().timeIntervalSince(startedAt) < 1.0
+                // 2026-12-15追記: 全アプリの即キャンセルを集計したところ、can_pay を送れた8台は
+                // すべて can_pay=true、false は0台だった。上の「端末側の制限で弾かれている」という
+                // 判断は成り立っていない。原因は未特定なので、推測で書き換える前に
+                // elapsed_ms / ios / storefront を足して切り分けられるようにする。
+                let elapsedMS = Int(Date().timeIntervalSince(startedAt) * 1000)
+                let osVersion = ProcessInfo.processInfo.operatingSystemVersion
+                let storefront = await Storefront.current?.countryCode ?? "unknown"
                 Analytics.shared.track(AnalyticsEvent.purchaseCancelled,
                                        ["blocked": blocked ? "true" : "false",
-                                        "can_pay": AppStore.canMakePayments ? "true" : "false"])
+                                        "can_pay": AppStore.canMakePayments ? "true" : "false",
+                                        "elapsed_ms": String(elapsedMS),
+                                        "ios": "\(osVersion.majorVersion).\(osVersion.minorVersion)",
+                                        "storefront": storefront])
                 // タップから1秒未満での即時キャンセルは、人間が確認シートを見て
                 // 判断した結果ではありえない(Face ID確認は数秒かかる)。実機検証で
                 // 購入自体は正常に成立することを確認済みなので、スクリーンタイム等の
