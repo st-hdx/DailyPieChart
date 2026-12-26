@@ -19,9 +19,18 @@ enum ReviewPrompt {
         UserDefaults.standard.set(count + 1, forKey: launchCountKey)
     }
 
+    /// テスト中は出さない。UIテストではダイアログが画面を覆って以降の操作が届かなくなる。
+    /// **完全一致で書かないこと。** 引数の綴りはアプリごとに違い
+    /// (-uiTestReset / -uitestReset / -uiTestSeed…)、1文字違うと黙って無効になる。
+    private static var isTesting: Bool {
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return true }
+        return ProcessInfo.processInfo.arguments.contains { $0.lowercased().hasPrefix("-uitest") }
+    }
+
     /// 一日が24時間ちょうどで完成した＝成功体験の直後だけ声をかける。
     static var shouldAsk: Bool {
-        UserDefaults.standard.integer(forKey: launchCountKey) >= minimumLaunches
+        !isTesting
+            && UserDefaults.standard.integer(forKey: launchCountKey) >= minimumLaunches
             && UserDefaults.standard.string(forKey: promptedVersionKey) != currentVersion
     }
 
