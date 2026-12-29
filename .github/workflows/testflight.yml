@@ -18,12 +18,24 @@ on:
         description: "ビルド番号（アップロードのたびに増やす）"
         required: true
         default: "1"
+      runner:
+        description: "ランナー（arm64が詰まっていたら macos-26-intel）"
+        required: false
+        default: "macos-26"
+        type: choice
+        options:
+          - macos-26
+          - macos-26-intel
 
 jobs:
   archive-and-upload:
     # macos-15のXcodeは16.x系で、App Store Connectが要求するiOS 26 SDKに届かない。
     # Xcode 26系が入っているmacos-26を使うこと。
-    runs-on: macos-26
+    # **macos-26(arm64)は混雑で割り当たらないことがある。** そのときステップが
+    # 1つも実行されないまま15分で打ち切られ、gh run list には failure と出るが
+    # ログは空（log not found）、jobs の steps も空配列になる。支出上限と早合点しない。
+    # **1分待って runner_name が null なら macos-26-intel で流し直すこと。**
+    runs-on: ${{ inputs.runner || 'macos-26' }}
 
     steps:
       - uses: actions/checkout@v4
